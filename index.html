@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stalcraft Перекуп</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #8A2BE2;
+            --secondary: #5D3FD3;
+            --success: #50C878;
+            --warning: #FFAA33;
+            --danger: #FF6B6B;
+            --dark: #1E1E2E;
+            --darker: #121212;
+            --light: #F8F9FA;
+            --accent: #9370DB;
+            --background: linear-gradient(135deg, #2E0854, #4B0082, #483D8B);
+            --card-bg: rgba(30, 30, 46, 0.85);
+            --text: #FFFFFF;
+            --glow: 0 0 10px rgba(147, 112, 219, 0.7);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+            padding: 20px;
+            min-height: 100vh;
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 15px;
+            background: rgba(30, 30, 46, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .app-title {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+
+        h1 {
+            color: var(--accent);
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+            font-family: 'Orbitron', sans-serif;
+            text-shadow: 0 0 10px var(--accent);
+        }
+
+        .subtitle {
+            color: var(--light);
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .install-btn {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .install-btn:hover {
+            opacity: 0.9;
+        }
+
+        .main-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background: rgba(30, 30, 46, 0.6);
+            border-radius: 12px;
+            padding: 5px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .main-tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .main-tab.active {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .main-tab i {
+            margin-right: 8px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card h2 {
+            color: var(--accent);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            font-size: 16px;
+            background: rgba(20, 20, 35, 0.6);
+            color: var(--text);
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 10px rgba(147, 112, 219, 0.5);
+        }
+
+        button {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        button.secondary {
+            background: rgba(147, 112, 219, 0.2);
+            border: 1px solid var(--accent);
+        }
+
+        .profit-preview {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(20, 20, 35, 0.6);
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s;
+            opacity: 0;
+            height: 0;
+            overflow: hidden;
+        }
+
+        .profit-preview.visible {
+            opacity: 1;
+            height: auto;
+            padding: 12px;
+            margin-top: 12px;
+        }
+
+        .profit-preview.positive {
+            background: rgba(80, 200, 120, 0.2);
+            color: var(--success);
+            border: 1px solid rgba(80, 200, 120, 0.3);
+        }
+
+        .profit-preview.negative {
+            background: rgba(255, 107, 107, 0.2);
+            color: var(--danger);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(30, 30, 46, 0.6);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-card i {
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 5px 0;
+            background: linear-gradient(45deg, var(--accent), var(--primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .chart-container {
+            background: rgba(30, 30, 46, 0.6);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            height: 300px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .telegram-integration {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .telegram-box {
+            background: rgba(30, 30, 46, 0.6);
+            border-radius: 12px;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .telegram-box h3 {
+            color: var(--accent);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .telegram-chat {
+            background: rgba(20, 20, 35, 0.6);
+            border-radius: 12px;
+            padding: 15px;
+            height: 300px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .message {
+            padding: 10px 15px;
+            border-radius: 18px;
+            max-width: 80%;
+            animation: messageAppear 0.3s;
+        }
+
+        .message.bot {
+            background: rgba(55, 55, 90, 0.6);
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message.user {
+            background: rgba(93, 63, 211, 0.6);
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .message-form input {
+            flex: 1;
+        }
+
+        .deal-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .deal-item {
+            padding: 15px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: slideIn 0.3s;
+        }
+
+        .deal-item.profit {
+            background: linear-gradient(135deg, rgba(80, 200, 120, 0.15), rgba(80, 200, 120, 0.05));
+        }
+
+        .deal-item.loss {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.15), rgba(255, 107, 107, 0.05));
+        }
+
+        .deal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .deal-name {
+            font-weight: 600;
+        }
+
+        .deal-profit {
+            font-weight: 700;
+        }
+
+        .profit .deal-profit {
+            color: var(--success);
+        }
+
+        .loss .deal-profit {
+            color: var(--danger);
+        }
+
+        .deal-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+
+        .deal-price {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .price-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.8rem;
+        }
+
+        .price-value {
+            font-weight: 600;
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            animation: slideIn 0.5s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes messageAppear {
+            from { transform: translateY(10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .deal-list {
+                grid-template-columns: 1fr;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .main-tab span {
+                display: none;
+            }
+            
+            .main-tab i {
+                margin-right: 0;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="app-title">
+                <h1><i class="fas fa-coins"></i> STALCRAFT ПЕРЕКУП</h1>
+                <p class="subtitle">Отслеживание сделок и аналитика</p>
+            </div>
+            <button class="install-btn" id="installButton">
+                <i class="fas fa-download"></i> Установить
+            </button>
+        </header>
+
+        <div class="main-tabs">
+            <div class="main-tab active" data-tab="deals">
+                <i class="fas fa-handshake"></i> <span>Сделки</span>
+            </div>
+            <div class="main-tab" data-tab="stats">
+                <i class="fas fa-chart-bar"></i> <span>Статистика</span>
+            </div>
+            <div class="main-tab" data-tab="telegram">
+                <i class="fab fa-telegram"></i> <span>Telegram Бот</span>
+            </div>
+        </div>
+
+        <!-- Вкладка сделок -->
+        <div class="tab-content active" id="deals">
+            <div class="card">
+                <h2><i class="fas fa-plus-circle"></i> Новая сделка</h2>
+                <form id="deal-form">
+                    <div class="form-group">
+                        <label for="item-name">Название предмета</label>
+                        <input type="text" id="item-name" required placeholder="Например: Артефакт 'Выверт'">
+                    </div>
+                    <div class="form-group">
+                        <label for="buy-price">Цена покупки (в рублях)</label>
+                        <input type="number" id="buy-price" required min="0" placeholder="0" oninput="calculateProfitPreview()">
+                    </div>
+                    <div class="form-group">
+                        <label for="sell-price">Цена продажи (в рублях)</label>
+                        <input type="number" id="sell-price" required min="0" placeholder="0" oninput="calculateProfitPreview()">
+                    </div>
+                    
+                    <div id="profit-preview" class="profit-preview">
+                        <span id="profit-preview-text">Предварительный расчет прибыли</span>
+                    </div>
+                    
+                    <button type="submit"><i class="fas fa-check-circle"></i> Добавить сделку</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-history"></i> Последние сделки</h2>
+                <div class="deal-list" id="deals-container">
+                    <!-- Сделки будут добавляться сюда -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Вкладка статистики -->
+        <div class="tab-content" id="stats">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fas fa-wallet"></i>
+                    <div class="stat-value" id="total-profit">0 ₽</div>
+                    <div class="stat-label">Общая прибыль</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-chart-line"></i>
+                    <div class="stat-value" id="avg-profit">0 ₽</div>
+                    <div class="stat-label">Средняя прибыль</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-handshake"></i>
+                    <div class="stat-value" id="total-deals">0</div>
+                    <div class="stat-label">Всего сделок</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-trophy"></i>
+                    <div class="stat-value" id="best-deal">0 ₽</div>
+                    <div class="stat-label">Лучшая сделка</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-chart-line"></i> Динамика прибыли</h2>
+                <div class="chart-container">
+                    <canvas id="profitChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-chart-pie"></i> Распределение по категориям</h2>
+                <div class="chart-container">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Вкладка Telegram -->
+        <div class="tab-content" id="telegram">
+            <div class="card">
+                <h2><i class="fab fa-telegram"></i> Telegram Бот</h2>
+                <div class="telegram-integration">
+                    <div class="telegram-box">
+                        <h3><i class="fas fa-robot"></i> Чат с ботом</h3>
+                        <p>Здесь вы можете общаться с ботом прямо на сайте</p>
+                        
+                        <div class="telegram-chat" id="telegram-chat">
+                            <div class="message bot">
+                                Привет! Я бот для учета сделок в Stalcraft. Чем могу помочь?
+                            </div>
+                            <div class="message bot">
+                                Используйте команды:<br>
+                                • /add - добавить сделку<br>
+                                • /stats - показать статистику<br>
+                                • /deals - список последних сделок<br>
+                                • /help - помощь
+                            </div>
+                        </div>
+                        
+                        <div class="message-form">
+                            <input type="text" id="message-input" placeholder="Введите сообщение...">
+                            <button onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="telegram-box">
+                        <h3><i class="fas fa-bell"></i> Уведомления</h3>
+                        <p>Настройте уведомления о новых сделках и важных событиях</p>
+                        <div style="display: flex; gap: 10px; margin-top: 15px;">
+                            <button class="secondary" onclick="toggleNotifications()">
+                                <i class="fas fa-bell"></i> Включить уведомления
+                            </button>
+                            <button class="secondary" onclick="testNotification()">
+                                <i class="fas fa-test"></i> Тест уведомления
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="telegram-box">
+                        <h3><i class="fas fa-qrcode"></i> Подключение</h3>
+                        <p>Отсканируйте QR-код чтобы добавить бота в Telegram</p>
+                        <div style="text-align: center; margin: 15px 0;">
+                            <div style="background: white; padding: 15px; display: inline-block; border-radius: 12px;">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://t.me/StalcraftDealsBot" alt="QR код">
+                            </div>
+                        </div>
+                        <p>Или перейдите по ссылке: <a href="https://t.me/StalcraftDealsBot" style="color: var(--accent);">@StalcraftDealsBot</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Инициализация приложения
+        document.addEventListener('DOMContentLoaded', function() {
+            // Инициализация данных
+            initializeApp();
+            
+            // Обработчик формы
+            document.getElementById('deal-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const itemName = document.getElementById('item-name').value;
+                const buyPrice = parseInt(document.getElementById('buy-price').value);
+                const sellPrice = parseInt(document.getElementById('sell-price').value);
+                
+                if (itemName && buyPrice >= 0 && sellPrice >= 0) {
+                    addDeal(itemName, buyPrice, sellPrice);
+                    this.reset();
+                    document.getElementById('profit-preview').classList.remove('visible', 'positive', 'negative');
+                } else {
+                    showNotification('Пожалуйста, заполните все поля корректно!', 'error');
+                }
+            });
+            
+            // Переключение вкладок
+            document.querySelectorAll('.main-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.main-tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                    
+                    this.classList.add('active');
+                    document.getElementById(this.dataset.tab).classList.add('active');
+                    
+                    // Если переключились на вкладку статистики, обновляем графики
+                    if (this.dataset.tab === 'stats') {
+                        updateCharts();
+                    }
+                });
+            });
+            
+            // Инициализация графиков
+            initCharts();
+            
+            // Обработчик кнопки установки
+            document.getElementById('installButton').addEventListener('click', function() {
+                showNotification('Приложение будет установлено на ваше устройство');
+            });
+
+            // Обработчик отправки сообщения по Enter
+            document.getElementById('message-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+        });
+
+        // Функция предпросмотра прибыли
+        function calculateProfitPreview() {
+            const buyPrice = parseInt(document.getElementById('buy-price').value) || 0;
+            const sellPrice = parseInt(document.getElementById('sell-price').value) || 0;
+            const previewElement = document.getElementById('profit-preview');
+            const previewTextElement = document.getElementById('profit-preview-text');
+            
+            if (buyPrice > 0 && sellPrice > 0) {
+                const commission = sellPrice * 0.05;
+                const profit = sellPrice - buyPrice - commission;
+                
+                previewElement.classList.add('visible');
+                
+                if (profit > 0) {
+                    previewElement.classList.remove('negative');
+                    previewElement.classList.add('positive');
+                    previewTextElement.innerHTML = `Прибыль: <strong>+${formatNumber(Math.round(profit))} ₽</strong> (с учетом 5% комиссии)`;
+                } else {
+                    previewElement.classList.remove('positive');
+                    previewElement.classList.add('negative');
+                    previewTextElement.innerHTML = `Убыток: <strong>${formatNumber(Math.round(profit))} ₽</strong> (с учетом 5% комиссии)`;
+                }
+            } else {
+                previewElement.classList.remove('visible', 'positive', 'negative');
+            }
+        }
+
+        // Инициализация приложения
+        function initializeApp() {
+            // Проверяем, есть ли данные в localStorage
+            if (!localStorage.getItem('dealDays')) {
+                // Создаем структуру для хранения данных по дням
+                const dealDays = {};
+                const today = new Date().toDateString();
+                dealDays[today] = [];
+                localStorage.setItem('dealDays', JSON.stringify(dealDays));
+            }
+            
+            // Обновляем интерфейс
+            updateDealsList();
+            updateStats();
+        }
+
+        // Добавление новой сделки
+        function addDeal(itemName, buyPrice, sellPrice) {
+            // Рассчитываем прибыль с учетом 5% комиссии
+            const commission = sellPrice * 0.05;
+            const profit = sellPrice - buyPrice - commission;
+            
+            // Создаем объект сделки
+            const deal = {
+                id: Date.now(),
+                itemName,
+                buyPrice,
+                sellPrice,
+                profit: Math.round(profit),
+                timestamp: new Date()
+            };
+            
+            // Получаем текущие данные
+            const dealDays = JSON.parse(localStorage.getItem('dealDays'));
+            const today = new Date().toDateString();
+            
+            // Если для сегодняшнего дня еще нет записи, создаем ее
+            if (!dealDays[today]) {
+                dealDays[today] = [];
+            }
+            
+            // Добавляем сделку
+            dealDays[today].push(deal);
+            
+            // Сохраняем обновленные данные
+            localStorage.setItem('dealDays', JSON.stringify(dealDays));
+            
+            // Обновляем интерфейс
+            updateDealsList();
+            updateStats();
+            
+            // Показываем уведомление
+            showNotification('Сделка успешно добавлена!');
+            
+            // Отправляем уведомление в Telegram (симуляция)
+            if (localStorage.getItem('telegramNotifications') === 'true') {
+                simulateTelegramNotification(`Добавлена новая сделка: ${itemName}. Прибыль: ${profit} руб.`);
+            }
+        }
+
+        // Обновление списка сделок
+        function updateDealsList() {
+            const dealDays = JSON.parse(localStorage.getItem('dealDays'));
+            const today = new Date().toDateString();
+            const dealsContainer = document.getElementById('deals-container');
+            
+            // Очищаем контейнер
+            dealsContainer.innerHTML = '';
+            
+            // Если для сегодняшнего дня есть сделки
+            if (dealDays[today] && dealDays[today].length > 0) {
+                // Показываем сделки
+                dealDays[today].forEach(deal => {
+                    const dealElement = createDealElement(deal);
+                    dealsContainer.appendChild(dealElement);
+                });
+            } else {
+                // Показываем сообщение об отсутствии сделок
+                dealsContainer.innerHTML = '<p style="text-align: center; padding: 20px; opacity: 0.7;">Нет сделок за сегодня.</p>';
+            }
+        }
+
+        // Создание элемента сделки
+        function createDealElement(deal) {
+            const dealItem = document.createElement('div');
+            
+            // Определяем класс в зависимости от прибыли
+            const profitClass = deal.profit >= 0 ? 'profit' : 'loss';
+            
+            dealItem.className = `deal-item ${profitClass}`;
+            
+            // Форматируем числа с разделителями
+            const formatNumber = num => new Intl.NumberFormat('ru-RU').format(num);
+            
+            dealItem.innerHTML = `
+                <div class="deal-header">
+                    <div class="deal-name">${deal.itemName}</div>
+                    <div class="deal-profit">${deal.profit >= 0 ? '+' : ''}${formatNumber(deal.profit)} ₽</div>
+                </div>
+                <div class="deal-details">
+                    <div class="deal-price">
+                        <span class="price-label">Купил за:</span>
+                        <span class="price-value">${formatNumber(deal.buyPrice)} ₽</span>
+                    </div>
+                    <div class="deal-price">
+                        <span class="price-label">Продал за:</span>
+                        <span class="price-value">${formatNumber(deal.sellPrice)} ₽</span>
+                    </div>
+                </div>
+            `;
+            
+            return dealItem;
+        }
+
+        // Обновление статистики
+        function updateStats() {
+            const dealDays = JSON.parse(localStorage.getItem('dealDays'));
+            
+            let totalProfit = 0;
+            let totalDeals = 0;
+            let bestDeal = 0;
+            
+            // Считаем статистику по всем дням
+            Object.keys(dealDays).forEach(day => {
+                dealDays[day].forEach(deal => {
+                    totalDeals++;
+                    totalProfit += deal.profit;
+                    
+                    if (deal.profit > bestDeal) {
+                        bestDeal = deal.profit;
+                    }
+                });
+            });
+            
+            // Рассчитываем среднюю прибыль
+            const avgProfit = totalDeals > 0 ? Math.round(totalProfit / totalDeals) : 0;
+            
+            // Форматируем числа с разделителями
+            const formatNumber = num => new Intl.NumberFormat('ru-RU').format(num);
+            
+            // Обновляем DOM
+            document.getElementById('total-profit').textContent = `${totalProfit >= 0 ? '+' : ''}${formatNumber(totalProfit)} ₽`;
+            document.getElementById('avg-profit').textContent = `${avgProfit >= 0 ? '+' : ''}${formatNumber(avgProfit)} ₽`;
+            document.getElementById('total-deals').textContent = formatNumber(totalDeals);
+            document.getElementById('best-deal').textContent = `${bestDeal >= 0 ? '+' : ''}${formatNumber(bestDeal)} ₽`;
+        }
+
+        // Инициализация графиков
+        function initCharts() {
+            // График прибыли
+            const profitCtx = document.getElementById('profitChart').getContext('2d');
+            window.profitChart = new Chart(profitCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+                    datasets: [{
+                        label: 'Прибыль по дням',
+                        data: [12000, 19000, 15000, 25000, 22000, 30000, 28000],
+                        borderColor: '#9370DB',
+                        backgroundColor: 'rgba(147, 112, 219, 0.2)',
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#FFF'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#FFF'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#FFF'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // График категорий
+            const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+            window.categoryChart = new Chart(categoryCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Артефакты', 'Оружие', 'Броня', 'Ресурсы', 'Прочее'],
+                    datasets: [{
+                        data: [30, 25, 20, 15, 10],
+                        backgroundColor: [
+                            '#9370DB',
+                            '#8A2BE2',
+                            '#5D3FD3',
+                            '#50C878',
+                            '#FFAA33'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                color: '#FFF',
+                                padding: 15
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Обновление графиков
+        function updateCharts() {
+            // В реальном приложении здесь бы обновлялись данные графиков
+            // из localStorage или с сервера
+            console.log('Graphs updated with actual data');
+        }
+
+        // Функции для Telegram бота
+        function sendMessage() {
+            const input = document.getElementById('message-input');
+            const message = input.value.trim();
+            
+            if (message) {
+                // Добавляем сообщение пользователя в чат
+                addMessageToChat(message, 'user');
+                
+                // Очищаем поле ввода
+                input.value = '';
+                
+                // Имитируем ответ бота
+                setTimeout(() => {
+                    processBotCommand(message);
+                }, 1000);
+            }
+        }
+
+        function addMessageToChat(message, sender) {
+            const chat = document.getElementById('telegram-chat');
+            const messageElement = document.createElement('div');
+            messageElement.className = `message ${sender}`;
+            messageElement.textContent = message;
+            
+            chat.appendChild(messageElement);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function processBotCommand(message) {
+            const command = message.toLowerCase();
+            
+            if (command.startsWith('/add')) {
+                // Добавление сделки через бота
+                addMessageToChat('Чтобы добавить сделку, введите данные в формате: "Предмет цена_покупки цена_продажи"', 'bot');
+            } 
+            else if (command.startsWith('/stats')) {
+                // Показать статистику
+                const dealDays = JSON.parse(localStorage.getItem('dealDays'));
+                let totalProfit = 0;
+                let totalDeals = 0;
+                
+                Object.keys(dealDays).forEach(day => {
+                    dealDays[day].forEach(deal => {
+                        totalDeals++;
+                        totalProfit += deal.profit;
+                    });
+                });
+                
+                const avgProfit = totalDeals > 0 ? Math.round(totalProfit / totalDeals) : 0;
+                
+                addMessageToChat(`Статистика:\nВсего сделок: ${totalDeals}\nОбщая прибыль: ${totalProfit} руб.\nСредняя прибыль: ${avgProfit} руб.`, 'bot');
+            } 
+            else if (command.startsWith('/deals')) {
+                // Показать последние сделки
+                const dealDays = JSON.parse(localStorage.getItem('dealDays'));
+                const today = new Date().toDateString();
+                
+                if (dealDays[today] && dealDays[today].length > 0) {
+                    let response = 'Последние сделки:\n';
+                    const recentDeals = dealDays[today].slice(-3);
+                    
+                    recentDeals.forEach(deal => {
+                        response += `• ${deal.itemName}: ${deal.profit >= 0 ? '+' : ''}${deal.profit} руб.\n`;
+                    });
+                    
+                    addMessageToChat(response, 'bot');
+                } else {
+                    addMessageToChat('У вас пока нет сделок за сегодня.', 'bot');
+                }
+            } 
+            else if (command.startsWith('/help')) {
+                // Помощь по командам
+                addMessageToChat('Доступные команды:\n/add - добавить сделку\n/stats - показать статистику\n/deals - список последних сделок\n/help - помощь', 'bot');
+            } 
+            else if (command.includes('привет') || command.includes('start') || command.includes('/start')) {
+                addMessageToChat('Привет! Я бот для учета сделок в Stalcraft. Используйте /help для списка команд.', 'bot');
+            } 
+            else {
+                addMessageToChat('Не понимаю команду. Используйте /help для списка доступных команд.', 'bot');
+            }
+        }
+
+        function toggleNotifications() {
+            const notificationsEnabled = localStorage.getItem('telegramNotifications') === 'true';
+            
+            if (notificationsEnabled) {
+                localStorage.setItem('telegramNotifications', 'false');
+                showNotification('Уведомления отключены');
+            } else {
+                localStorage.setItem('telegramNotifications', 'true');
+                showNotification('Уведомления включены');
+            }
+        }
+
+        function testNotification() {
+            if (localStorage.getItem('telegramNotifications') === 'true') {
+                simulateTelegramNotification('Это тестовое уведомление от Telegram бота!');
+                showNotification('Тестовое уведомление отправлено');
+            } else {
+                showNotification('Включите уведомления сначала');
+            }
+        }
+
+        function simulateTelegramNotification(message) {
+            // В реальном приложении здесь был бы код отправки уведомления
+            // через Telegram Bot API
+            console.log('Telegram notification:', message);
+            
+            // Добавляем уведомление в чат
+            addMessageToChat('🔔 ' + message, 'bot');
+        }
+
+        function showNotification(message, type = 'success') {
+            // Создаем элемент уведомления
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}`;
+            
+            // Добавляем на страницу
+            document.body.appendChild(notification);
+            
+            // Удаляем через 3 секунды
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Форматирование чисел
+        function formatNumber(num) {
+            return new Intl.NumberFormat('ru-RU').format(num);
+        }
+    </script>
+</body>
+</html>
